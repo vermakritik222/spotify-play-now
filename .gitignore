@@ -17,6 +17,13 @@
 /.next/
 /out/
 
+# chrome extension build output (keep only manifest)
+/chrome-extension/*
+!/chrome-extension/manifest.json
+
+# claude memory
+/.claude/
+
 # production
 /build
 
