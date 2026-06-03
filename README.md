@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Spotify UI — New Tab Chrome Extension
+
+A Spotify-inspired music player UI built with Next.js, designed to replace your browser's default new tab page. Features a dynamic background that extracts colors from album art, smooth animations, and a settings panel to customize the experience.
+
+## Features
+
+- **Dynamic background** — album art fills the viewport; dominant color is extracted via Canvas API and used to tint shadows, gradients, and the sidebar
+- **Player controls** — seek bar, volume slider, shuffle, repeat, prev/next/play — all interactive
+- **Hover reveal animation** — controls fade and rise in on mouse movement, auto-hide after 3 seconds (toggleable)
+- **Glass settings sidebar** — collapsible, album-color tinted panel with three toggles, all persisted to `localStorage`
+  - Player reveal transition on/off
+  - Play controls visibility
+  - Song description visibility
+- **Chrome extension** — overrides the new tab page with the full UI
+
+## Tech Stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router, static export) |
+| Styling | Tailwind CSS v4 |
+| Icons | lucide-react |
+| UI primitives | shadcn/ui (base-ui) |
+| Fonts | Playfair Display + DM Sans (Google Fonts) |
+| Color extraction | Canvas API (`useImageColor` hook) |
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Chrome Extension
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Build
 
-## Learn More
+```bash
+npm run build:ext
+```
 
-To learn more about Next.js, take a look at the following resources:
+This runs `next build` (static export to `out/`) then copies the output into `chrome-extension/`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Install
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Open Chrome → `chrome://extensions`
+2. Enable **Developer mode** (top-right toggle)
+3. Click **Load unpacked**
+4. Select the `chrome-extension/` folder
+5. Open a new tab
 
-## Deploy on Vercel
+### Update after code changes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run build:ext
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Then click the refresh icon on the extension card in `chrome://extensions`.
+
+## Project Structure
+
+```
+app/
+├── components/
+│   ├── AlbumHero.tsx        # Album title, stars, description
+│   ├── DynamicBackground.tsx # Canvas color extraction + gradient overlays
+│   ├── FriendActivity.tsx   # Settings sidebar (glass, collapsible)
+│   ├── MainContent.tsx      # Shared state (settings) + layout
+│   ├── Player.tsx           # Playback controls + seek/volume sliders
+│   └── PlayerReveal.tsx     # Mouse-movement reveal wrapper
+├── globals.css              # Tailwind + custom slider styles
+└── page.tsx                 # Entry point
+
+hooks/
+└── useImageColor.ts         # Extracts dominant RGB from an image via Canvas
+
+lib/
+├── mock-data.ts             # Swap this for real API calls
+├── types.ts                 # Album, Track, Friend, User interfaces
+└── utils.ts                 # cn() utility
+
+chrome-extension/
+└── manifest.json            # Chrome extension manifest (MV3)
+
+scripts/
+└── copy-to-extension.mjs   # Post-build copy script
+```
+
+## Swapping Album Art
+
+All data lives in `lib/mock-data.ts`. Drop a new image in `public/` and update `currentAlbum.imageUrl` and `currentTrack.coverUrl` — the background gradients, sidebar tint, and color glow all update automatically.
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start dev server at localhost:3000 |
+| `npm run build` | Production build (static export to `out/`) |
+| `npm run build:ext` | Build + copy to `chrome-extension/` |
